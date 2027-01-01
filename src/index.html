@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ESTÁTICA</title>
+<meta name="claude:search" content="ESTÁTICA é um jogo 3D de mundo aberto no navegador: o jogador dirige uma caminhonete 4x4 por um planalto silencioso, desce em primeira pessoa e religa torres de rádio. Tem mapa, oficina, tempestades, ciclo de dia e noite e salvamento. Visual cinematográfico, interface âmbar sobre grafite, controles de toque e teclado.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/ui.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="grade"></div>
+
+<section id="loading" class="screen on">
+  <div class="brand"><h1>ESTÁTICA</h1><p id="load-text">Lendo o relevo…</p><div class="bar"><i id="load-bar"></i></div></div>
+</section>
+
+<section id="title" class="screen">
+  <div class="brand"><h1>ESTÁTICA</h1><p>Planalto de Ferraz · dia 19 sem sinal</p><p id="title-note" hidden>Este navegador não deixou salvar. O progresso vale só enquanto a página ficar aberta: use a cópia do salvamento, no menu de pausa.</p></div>
+  <nav>
+    <button id="b-continue" class="primary">Continuar</button>
+    <button id="b-new">Novo jogo</button>
+    <button data-open="help">Como jogar</button>
+    <button data-open="settings">Ajustes</button>
+    <button id="b-full">Tela cheia</button>
+  </nav>
+</section>
+
+<div id="hud" hidden>
+  <div id="objective"><small>Objetivo</small><b id="obj-text"></b><span id="obj-dist"></span></div>
+  <canvas id="compass" width="520" height="66" role="button" aria-label="Ver objetivo e medidores"></canvas>
+  <div id="top-buttons">
+    <button id="b-cam" aria-label="Câmera"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg></button>
+    <button data-open="missions" aria-label="Missões"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg></button>
+    <button data-open="map" aria-label="Mapa"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button>
+    <button data-open="pause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+  <canvas id="minimap" width="200" height="200"></canvas>
+  <div id="mission-bar" hidden></div>
+  <div id="warning"></div>
+  <div id="toast"></div>
+  <div id="gauges">
+    <div id="speed"><b>0</b><small>km/h</small></div>
+    <div class="meter" id="m-fuel"><span>Comb.</span><i><u></u></i></div>
+    <div class="meter" id="m-batt"><span>Bateria</span><i><u></u></i></div>
+    <div class="meter" id="m-hull"><span>Chassi</span><i><u></u></i></div>
+    <div id="stats"><span id="s-scrap"></span><span id="s-clock"></span><span id="s-fps"></span></div>
+  </div>
+  <button id="action" hidden></button>
+  <div id="drive-controls">
+    <div id="steer" aria-label="Volante"><span>◀</span><i></i><span>▶</span></div>
+    <div id="pedals">
+      <button id="p-brake" class="pedal">Freio<br>Ré</button>
+      <button id="p-gas" class="pedal">Acel.</button>
+    </div>
+    <div class="tools">
+      <button id="t-hand" aria-label="Freio de mão">F. mão</button>
+      <button id="t-lights">Farol</button>
+      <button id="t-pulse">Pulso</button>
+      <button id="t-cam">Câmera</button>
+      <button id="t-exit">Descer</button>
+    </div>
+  </div>
+  <div id="foot-controls" hidden>
+    <div id="stick"><i></i></div>
+    <div class="tools">
+      <button id="f-lights">Lanterna</button>
+      <button id="f-pulse">Pulso</button>
+      <button id="f-run">Correr</button>
+      <button id="f-enter" hidden>Entrar</button>
+    </div>
+  </div>
+  <button id="flip" hidden>Desvirar caminhonete</button>
+</div>
+
+<section id="pause" class="screen modal"><div class="panel narrow">
+  <h2>Pausa</h2>
+  <p id="pause-status" class="note"></p>
+  <button class="primary" data-close>Voltar ao jogo</button>
+  <button data-open="missions">Missões</button>
+  <button data-open="map">Mapa</button>
+  <button data-open="journal">Diário e papéis</button>
+  <button data-open="settings">Ajustes</button>
+  <button data-open="help">Como jogar</button>
+  <button data-open="backup">Cópia do salvamento</button>
+  <button id="b-unstuck">Chamar reboque (volta à base)</button>
+  <button id="b-quit">Salvar e sair</button>
+  <p id="save-note" class="note"></p>
+</div></section>
+
+<section id="map" class="screen modal"><div class="panel wide">
+  <header><h2>Mapa</h2><button data-close>Fechar</button></header>
+  <canvas id="map-canvas" width="720" height="720"></canvas>
+  <p class="note">Toque no mapa para marcar um destino. Losango: repetidora. Quadrado: base. Círculo: posto. Estrela: Antena-Mãe. Telhado: casa. Quadrado vazado: ruína.</p>
+</div></section>
+
+<section id="journal" class="screen modal"><div class="panel">
+  <header><h2>Diário e papéis</h2><button data-close>Fechar</button></header>
+  <h3>Papéis encontrados <span id="paper-total"></span></h3>
+  <div id="paper-list"></div>
+  <h3>Transmissões</h3>
+  <div id="journal-list"></div>
+</div></section>
+
+<section id="paper" class="screen modal"><article class="sheet">
+  <small id="paper-count"></small>
+  <h2 id="paper-title"></h2>
+  <p id="paper-from"></p>
+  <p id="paper-text"></p>
+  <button data-close>Guardar</button>
+</article></section>
+
+<section id="missions" class="screen modal"><div class="panel">
+  <header><h2>Missões</h2><button data-close>Fechar</button></header>
+  <p class="note">Toque em Rastrear: a bússola passa a apontar o próximo passo.</p>
+  <div id="mission-list"></div>
+</div></section>
+
+<section id="puzzle" class="screen modal"><div class="panel">
+  <header><h2 id="puzzle-name"></h2><button id="puzzle-close" data-close>Sair</button></header>
+  <p class="note" id="puzzle-help"></p>
+  <div id="puzzle-board"></div>
+  <p class="readout" id="puzzle-status"></p>
+</div></section>
+
+<section id="garage" class="screen modal"><div class="panel">
+  <header><h2>Oficina</h2><button data-close>Fechar</button></header>
+  <p class="note">Sucata disponível: <b id="g-scrap"></b></p>
+  <div id="g-list"></div>
+  <button id="g-repair"></button>
+</div></section>
+
+<section id="tuning" class="screen modal"><div class="panel">
+  <header><h2 id="tune-name">Sintonia</h2><button data-close>Sair</button></header>
+  <p class="note">Ajuste até a sua onda cobrir a onda da torre e segure por um instante.</p>
+  <canvas id="wave" width="640" height="220"></canvas>
+  <label>Frequência <input id="freq" type="range" min="2" max="7" step="0.02"></label>
+  <label>Fase <input id="phase" type="range" min="0" max="6.28" step="0.02"></label>
+  <div class="bar"><i id="lock-bar"></i></div>
+  <p id="tune-status" class="readout"></p>
+</div></section>
+
+<section id="radio" class="screen modal"><div class="panel">
+  <small>Transmissão recuperada</small>
+  <h2 id="radio-title"></h2>
+  <p id="radio-text"></p>
+  <button class="primary" data-close>Continuar</button>
+</div></section>
+
+<section id="mother" class="screen modal"><div class="panel">
+  <small>Antena-Mãe</small>
+  <h2>As cinco repetidoras respondem</h2>
+  <p>A antena está armada. O que sair daqui chega a todos os rádios do país.</p>
+  <button class="primary" id="b-transmit">Transmitir</button>
+  <button id="b-silence">Cortar a alimentação</button>
+  <button data-close>Ainda não</button>
+</div></section>
+
+<section id="settings" class="screen modal"><div class="panel">
+  <header><h2>Ajustes</h2><button data-close>Fechar</button></header>
+  <label>Painel <select id="o-hud"><option value="clean">Limpo</option><option value="full">Completo</option></select></label>
+  <label>Qualidade gráfica <select id="o-quality"><option value="auto">Automática</option><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option><option value="ultra">Ultra</option></select></label>
+  <details class="fx"><summary>Clima e efeitos de câmera</summary><div>
+    <label>Clima <select id="o-weather"><option value="auto">Automático</option><option value="clear">Limpo</option><option value="cloudy">Nublado</option><option value="rain">Chuva</option><option value="fog">Neblina</option><option value="ash">Cinzas</option><option value="snow">Neve</option></select></label>
+    <label class="check"><input type="checkbox" data-fx="bloom"> Brilho (bloom)</label>
+    <label class="check"><input type="checkbox" data-fx="motionBlur"> Desfoque de movimento</label>
+    <label class="check"><input type="checkbox" data-fx="dof"> Profundidade de campo (Ultra)</label>
+    <label class="check"><input type="checkbox" data-fx="vignette"> Vinheta</label>
+    <label class="check"><input type="checkbox" data-fx="grain"> Grão de filme</label>
+    <label class="check"><input type="checkbox" data-fx="aberration"> Aberração cromática</label>
+  </div></details>
+  <label>Volume geral <input id="o-volume" type="range" min="0" max="1" step="0.05"></label>
+  <label>Música <input id="o-music" type="range" min="0" max="1" step="0.05"></label>
+  <label>Sensibilidade do olhar <input id="o-look" type="range" min="0.4" max="2" step="0.1"></label>
+  <label class="check"><input id="o-fps" type="checkbox"> Mostrar quadros por segundo</label>
+  <p class="note">A suavização de bordas muda ao recarregar a página.</p>
+</div></section>
+
+<section id="help" class="screen modal"><div class="panel">
+  <header><h2>Como jogar</h2><button data-close>Fechar</button></header>
+  <p><b>Objetivo.</b> Religue as cinco repetidoras e depois suba até a Antena-Mãe.</p>
+  <p><b>No celular.</b> Arraste o volante à esquerda, use os pedais à direita e deslize o centro da tela para olhar. Pare para descer. Toque na bússola para ver objetivo e medidores. A pé, arraste o controle além do círculo para correr. O farol acende sozinho quando escurece. O freio de mão aparece no painel Completo (Ajustes).</p>
+  <p><b>No computador.</b> WASD ou setas, espaço (freio de mão), E (ação), F (descer ou entrar), L (luz), Q (pulso), C (câmera), M (mapa), N (missões), Esc (pausa).</p>
+  <p><b>Explore.</b> Casas e ruínas guardam papéis que contam o que aconteceu. Nas ruínas há enigmas que pagam sucata. Desça da caminhonete para entrar. O botão Missões mostra o que mais há para fazer.</p>
+  <p><b>Sobreviva.</b> Abasteça nos postos. Sucata das carcaças paga melhorias na base. À noite, desfaça os Ecos com o pulso.</p>
+</div></section>
+
+<section id="backup" class="screen modal"><div class="panel">
+  <header><h2>Cópia do salvamento</h2><button data-close>Fechar</button></header>
+  <p class="note">Copie o código para guardar seu progresso, ou cole um código e carregue.</p>
+  <textarea id="code" rows="5" spellcheck="false"></textarea>
+  <button id="b-copy">Copiar código</button>
+  <button id="b-import">Carregar código colado</button>
+  <p id="code-note" class="note"></p>
+</div></section>
+
+<section id="confirm" class="screen modal"><div class="panel narrow">
+  <h2>Apagar o jogo salvo?</h2>
+  <p class="note">O progresso atual será substituído.</p>
+  <button class="primary" id="b-confirm-new">Começar de novo</button>
+  <button data-close>Cancelar</button>
+</div></section>
+
+<div id="rotate" hidden><p>Gire o celular para jogar na horizontal.</p><button id="b-rotate-skip">Jogar na vertical</button></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

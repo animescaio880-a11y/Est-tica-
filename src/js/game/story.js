@@ -1,0 +1,35 @@
+// Papéis achados nas casas e ruínas, em ordem cronológica. Podem ser lidos em qualquer ordem.
+export const DOCS = {
+  d01: { title: 'Contrato de instalação', from: 'Companhia Ferraz de Medições · 4 de janeiro', hand: false,
+    text: 'Objeto: cinco repetidoras e uma antena central para medir o recalque do solo em torno da represa. Os sensores escutarão o chão dia e noite. A contratada não se responsabiliza por leituras sem origem conhecida.' },
+  d02: { title: 'Caderno de campo, folha 3', from: 'Dra. Helena Duarte · 12 de março', hand: true,
+    text: 'Às 03h17 o solo respondeu. Não foi tremor: foi a nossa própria portadora, devolvida de baixo, mais forte do que saiu. Repeti o teste quatro noites. Na quinta, a resposta veio antes de eu ligar o transmissor.' },
+  d03: { title: 'Carta que não foi enviada', from: 'Célia Sobral, para a filha', hand: true,
+    text: 'Menina, o rádio da cozinha anda falando com a voz do seu pai. Ele está aqui do meu lado, calado, e a voz continua. Ontem ela pediu que ele saísse para consertar a antena do quintal. Nós não temos antena no quintal.' },
+  d04: { title: 'Recorte: Gazeta do Planalto', from: 'Página 6 · 2 de abril', hand: false,
+    text: 'COMPANHIA NEGA ANOMALIA. Moradores relatam vozes em rádios desligados. Em nota, a empresa atribui o caso a interferência de rotina e informa que a rede seguirá em operação, pois o contrato da represa prevê multa por interrupção.' },
+  d05: { title: 'Relatório técnico 7', from: 'Laboratório de Campo · H. Duarte', hand: false,
+    text: 'O sinal copia o que escuta e devolve com atraso de onze segundos. Desde terça o atraso ficou negativo: registramos a cópia antes do original. Conclusão provisória: não é eco. Algo lá embaixo está aprendendo a falar.' },
+  d06: { title: 'Bilhete preso na bancada', from: 'Tonico, mecânico', hand: true,
+    text: 'Terceira bateria morta nesta semana. Fiquei de tocaia. É um bicho de pernas compridas, feito de fio e ferro velho, com um bico fino que ele enfia no capô. A barriga dele acende enquanto a minha bateria apaga.' },
+  d07: { title: 'Transcrição da fita 22', from: 'Laboratório de Campo', hand: false,
+    text: '"Eles não querem ferir ninguém. Estão comendo. Cada bateria vale mais algumas palavras para quem fala lá embaixo. O pulso os desfaz porque entrega energia demais de uma vez. Guardem os rádios sem pilha."' },
+  d08: { title: 'Ficha do posto de saúde', from: 'Vila Ferraz · Dr. Amaro', hand: false,
+    text: 'Onze pacientes sem dormir há mais de quatro dias. Respondem a perguntas que ainda não fiz. Uma senhora recitou o meu número de documento e pediu desculpas, dizendo que só estava repetindo.' },
+  d09: { title: 'Última folha do caderno', from: 'Célia Sobral', hand: true,
+    text: 'O Raimundo saiu às 03h17, atrás de uma luz baixa no quintal. Voltou só a voz, pelo rádio, pedindo que eu abrisse a porta. Ela sabe o nome da nossa menina. Arranquei as pilhas. A voz continuou mais dois minutos.' },
+  d10: { title: 'Ordem de evacuação', from: 'Defesa Civil · 9 de abril', hand: false,
+    text: 'Abandonem o planalto até o anoitecer. Deixem veículos com bateria desligada. NÃO respondam a chamados pelo rádio, mesmo de familiares. A comunicação com a região será cortada por tempo indeterminado.' },
+  d11: { title: 'Diário pessoal', from: 'Helena Duarte · dia 0', hand: true,
+    text: 'Fui eu que mandei calar. Às 03h17 desliguei as cinco repetidoras para matar a voz de fome. A companhia vai dizer que foi falha. Que diga. Sem a rede, ela só tem o que os bichos conseguem roubar, bateria por bateria.' },
+  d12: { title: 'Registro da operadora', from: 'Marta Reis · dia 2', hand: true,
+    text: 'Estou indo embora hoje. Se alguém ouvir uma gravação minha chamando, pedindo para religar as torres: não sou eu. Eu nunca gravei isso. Não existe dia 19 para mim. Por favor, desconfie da voz que parece calma.' },
+  d13: { title: 'Aviso para quem chegar', from: 'H. Duarte', hand: true,
+    text: 'Para quem chegar depois: se as cinco voltarem, a Antena-Mãe empresta a ela todos os rádios do país. É isso que ela pede. É por isso que chama gente para cá, com a voz de quem a pessoa aceitaria obedecer.' },
+  d14: { title: 'Folha rasgada', from: 'H. Duarte · sem data', hand: true,
+    text: 'Há um único jeito de acabar: religar tudo, subir até a Antena-Mãe e cortar a alimentação dela ali, com a voz inteira presa na rede. É o que ela quer até o último passo. Escolha lá em cima sabendo quem pediu.' },
+};
+export const DOC_IDS = Object.keys(DOCS);
+
+export const EPILOGUE = { title: 'A décima quinta folha', from: 'Letra igual à sua · data de amanhã', hand: true,
+  text: 'Você leu tudo. Agora ela sabe o que você sabe. Quando ela chamar pelo seu nome, não responda. Se já respondeu, faça a escolha rápido, antes que escolham por você. A próxima caminhonete já está subindo a estrada.' };
